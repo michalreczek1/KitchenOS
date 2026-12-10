@@ -74,7 +74,7 @@ Najważniejsze:
 - `FRONTEND_URL` (np. `http://localhost:3000`)
 
 ## Pierwszy admin
-Na ekranie logowania włącz „Bootstrap admin”.
+Pierwszego administratora utwórz przez endpoint `POST /api/auth/bootstrap` z polami `email`, `password` i `token`. Formularz bootstrap nie jest dostępny na ekranie logowania.
 Backend utworzy pierwszego admina tylko wtedy, gdy `BOOTSTRAP_ENABLED=true` i podany token zgadza się z `ADMIN_BOOTSTRAP_TOKEN`.
 Po utworzeniu pierwszego admina ustaw `BOOTSTRAP_ENABLED=false` i zrestartuj backend.
 
@@ -109,7 +109,7 @@ Repo to monorepo: dwa serwisy (backend + frontend).
 
 ### Check
 - Backend: `https://<backend>/health` -> `status: ok`
-- Potem frontend i bootstrap admin.
+- Potem frontend i logowanie na istniejące konto administratora.
 
 ## Domena + HTTPS (Railway)
 1) Railway → Service → Settings/Networking → Custom Domain
