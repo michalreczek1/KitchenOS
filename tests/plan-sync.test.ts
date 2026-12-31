@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Recipe } from '../lib/api'
-import { decideSync, planFromEntries, planSignature, toPlanEntries } from '../lib/plan-sync'
+import { decideSync, planFromEntries, planSignature, toPlanEntries, unknownIds } from '../lib/plan-sync'
 
 const plan = (id: number, ...assignedDays: string[]) => planSignature([{ id, assignedDays }])
 const empty = planSignature([])
@@ -41,6 +41,11 @@ describe('plan entries', () => {
       { id: 2, assignedDays: ['Piątek', 'Środa'], shopping_multiplier: 2 },
     ])
     expect(toPlanEntries('zepsute')).toEqual([])
+  })
+
+  it('finds planned recipes that the page does not know yet', () => {
+    const recipes = [{ id: 1 }] as Recipe[]
+    expect(unknownIds(toPlanEntries([{ id: 1 }, { id: 9 }]), recipes)).toEqual([9])
   })
 
   it('rebuilds the planner from current recipes and skips deleted ones', () => {

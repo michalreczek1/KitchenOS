@@ -40,6 +40,11 @@ export const decideSync = (local: string, server: string, synced: string | null)
   return local === synced ? 'pull' : 'push'
 }
 
+export const unknownIds = (entries: PlanEntry[], recipes: Recipe[]) => {
+  const known = new Set(recipes.map((recipe) => recipe.id))
+  return entries.map((entry) => entry.id).filter((id) => !known.has(id))
+}
+
 export const planFromEntries = (entries: PlanEntry[], recipes: Recipe[]): PlannerRecipe[] => {
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]))
   return entries.flatMap((entry) => {

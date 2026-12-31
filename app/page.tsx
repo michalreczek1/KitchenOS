@@ -269,6 +269,11 @@ function KitchenOSApp({ user, onLogout }: { user: AuthUser; onLogout: () => void
     planner: plannerRecipes,
     recipes,
     ready: isPlannerLoaded && !isLoadingRecipes && !recipesError,
+    refreshRecipes: async () => {
+      const fresh = await fetchRecipes()
+      await mutateRecipes(fresh, { revalidate: false })
+      return fresh
+    },
     onPull: setPlannerRecipes,
   })
 
