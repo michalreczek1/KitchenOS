@@ -1,3 +1,4 @@
+import type { PlanEntry } from '@/lib/plan-sync'
 import { getCustomRecipeCategoryMap } from '@/lib/custom-recipe-categories'
 
 // Use environment variable, or fallback to same origin for reverse-proxied deployments.
@@ -369,6 +370,24 @@ export async function parseRecipe(url: string, declaredCategory?: RecipeCategory
     throw new Error('Failed to parse recipe')
   }
   return response.json()
+}
+
+export async function fetchPlan(): Promise<unknown> {
+  const response = await apiFetch('/api/plan/load')
+  if (!response.ok) {
+    throw new Error('Failed to load plan')
+  }
+  return ((await response.json()) as { plan: unknown }).plan
+}
+
+export async function savePlan(selections: PlanEntry[]): Promise<void> {
+  const response = await apiFetch('/api/plan/save', {
+    method: 'POST',
+    body: JSON.stringify({ selections }),
+  })
+  if (!response.ok) {
+    throw new Error('Failed to save plan')
+  }
 }
 
 export async function generateShoppingList(

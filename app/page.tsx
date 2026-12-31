@@ -27,6 +27,7 @@ import {
   type AuthUser,
 } from '@/lib/api'
 import { removeCustomRecipeCategory } from '@/lib/custom-recipe-categories'
+import { usePlanSync } from '@/hooks/use-plan-sync'
 
 const SHOPPING_LIST_STORAGE_KEY = 'kitchenOS_shopping_list'
 const SHOPPING_META_STORAGE_KEY = 'kitchenOS_shopping_meta'
@@ -145,6 +146,7 @@ type View = 'dashboard' | 'recipes' | 'add' | 'planner' | 'shopping' | 'inspirac
 function KitchenOSApp({ user, onLogout }: { user: AuthUser; onLogout: () => void }) {
   const [currentView, setCurrentView] = useState<View>('dashboard')
   const [plannerRecipes, setPlannerRecipes] = useState<PlannerRecipe[]>([])
+  const [isPlannerLoaded, setIsPlannerLoaded] = useState(false)
   const [shoppingList, setShoppingList] = useState<ShoppingList | null>(null)
   const [shoppingListMeta, setShoppingListMeta] = useState<ShoppingListMeta | null>(null)
   const [isGeneratingList, setIsGeneratingList] = useState(false)
@@ -219,6 +221,7 @@ function KitchenOSApp({ user, onLogout }: { user: AuthUser; onLogout: () => void
         console.log('[v0] Failed to load planner from localStorage')
       }
     }
+    setIsPlannerLoaded(true)
   }, [plannerStorageKey])
 
   useEffect(() => {
@@ -256,8 +259,23 @@ function KitchenOSApp({ user, onLogout }: { user: AuthUser; onLogout: () => void
 
   // Save planner to localStorage when it changes
   useEffect(() => {
+    // Before the first load the state is empty and would erase the saved plan.
+    if (!isPlannerLoaded) return
     localStorage.setItem(plannerStorageKey, JSON.stringify(plannerRecipes))
-  }, [plannerRecipes, plannerStorageKey])
+  }, [isPlannerLoaded, plannerRecipes, plannerStorageKey])
+
+  usePlanSync({
+    userId: user.id,
+    planner: plannerRecipes,
+    recipes,
+    ready: isPlannerLoaded && !isLoadingRecipes && !recipesError,
+    refreshRecipes: async () => {
+      const fresh = await fetchRecipes()
+      await mutateRecipes(fresh, { revalidate: false })
+      return fresh
+    },
+    onPull: setPlannerRecipes,
+  })
 
   useEffect(() => {
     if (shoppingList && shoppingListMeta) {
