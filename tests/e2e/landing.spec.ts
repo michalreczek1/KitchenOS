@@ -3,9 +3,9 @@ import { test, expect } from '@playwright/test'
 test('landing działa na desktopie i telefonie', async ({ browser, request }) => {
   const html = await (await request.get('/')).text()
   expect(html).toContain('Twoja kuchnia')
-  expect(html).toContain('<link rel="canonical" href="https://kitchenos.pl"')
-  expect((await request.get('/robots.txt')).ok()).toBeTruthy()
-  expect((await request.get('/sitemap.xml')).ok()).toBeTruthy()
+  expect(html).toContain('<link rel="canonical" href="https://kitchen.familyos.pl"')
+  expect(await (await request.get('/robots.txt')).text()).toContain('https://kitchen.familyos.pl/sitemap.xml')
+  expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://kitchen.familyos.pl/</loc>')
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport })
     await page.goto('/')
@@ -47,4 +47,25 @@ test('Google Analytics działa dopiero po zgodzie i można ją wycofać', async 
   await banner.getByRole('button', { name: 'Nie, dziękuję' }).click()
   await expect(banner).toBeHidden()
   expect(await page.evaluate(() => localStorage.getItem('kitchenos.analyticsConsent.v1'))).toBe('denied')
+})
+test('kopiuje tylko dane kuchni bez sesji i bez nadpisywania', async ({ page, context, request }) => {
+  await context.addInitScript(() => { Date.now = () => Date.parse('2027-01-02T12:00:00Z') })
+  const body = await (await request.get('/przenies.html')).text()
+  await context.route('https://*/przenies.html', route => route.fulfill({ contentType: 'text/html', body }))
+  await page.goto('https://kitchen.familyos.pl/przenies.html')
+  await page.evaluate(() => localStorage.setItem('kitchenOS_planner_1', '[2]'))
+  await page.goto('https://kitchenos.pl/przenies.html')
+  await page.evaluate(() => {
+    localStorage.setItem('kitchenOS_token', 'private')
+    localStorage.setItem('kitchenOS_planner_1', '[1]')
+    localStorage.setItem('kitchenOS_shopping_list_1', '{}')
+  })
+  await page.reload()
+  const popup = page.waitForEvent('popup')
+  await page.getByRole('button').click()
+  const copy = await popup
+  await expect(copy.getByRole('status')).toContainText('Skopiowane wpisy: 1')
+  expect(await copy.evaluate(() => ({ ...localStorage }))).toEqual({
+    kitchenOS_planner_1: '[2]', kitchenOS_shopping_list_1: '{}',
+  })
 })

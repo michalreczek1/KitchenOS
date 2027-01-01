@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Przenoszenie danych — KitchenOS</title>
+<style>
+body{background:#f7f6ef;color:#143e32;font:17px/1.6 system-ui;margin:10vh auto;max-width:34rem;padding:1.5rem}
+h1{line-height:1.15}button,a{display:inline-block;background:#185942;color:white;border:0;border-radius:12px;padding:.7rem 1rem;font:inherit;cursor:pointer;text-decoration:none}
+[hidden]{display:none}
+</style>
+<strong>KitchenOS</strong>
+<h1>Przenieś dane z tej przeglądarki</h1>
+<p id="status" role="status">Otwórz tę stronę ze starej domeny do 30 stycznia 2027 r.</p>
+<button hidden>Skopiuj do kitchen.familyos.pl</button>
+<a href="https://kitchen.familyos.pl/?login=1">Przejdź do logowania</a>
+<script>
+const oldSite = 'https://kitchenos.pl'
+const newSite = 'https://kitchen.familyos.pl'
+const statusText = document.querySelector('#status')
+const button = document.querySelector('button')
+const allowed = /^kitchenOS_(custom_recipe_categories|(planner|shopping_list|shopping_meta)_\d+)$/
+const active = () => Date.now() < Date.parse('2027-01-31T00:00:00+01:00')
+if (active() && location.origin === oldSite) {
+  const keys = Object.keys(localStorage).filter(key => allowed.test(key))
+  statusText.textContent = keys.length
+    ? 'Skopiujemy plany, listy zakupów i kategorie zapisane w tej przeglądarce dla wszystkich kont KitchenOS. Istniejące wpisy pozostaną bez zmian. Po skopiowaniu zaloguj się ponownie.'
+    : 'Nie znaleźliśmy lokalnych danych do przeniesienia.'
+  button.hidden = !keys.length
+  let target
+  window.addEventListener('message', event => {
+    if (!active() || !target || event.source !== target || event.origin !== newSite || event.data !== 'ready') return
+    target.postMessage(keys.map(key => [key, localStorage.getItem(key)]), newSite)
+  })
+  button.onclick = () => {
+    target = window.open(newSite + '/przenies.html', '_blank')
+    if (!target) statusText.textContent = 'Zezwól na otwieranie nowej karty i spróbuj ponownie.'
+  }
+} else if (active() && location.origin === newSite && window.opener) {
+  statusText.textContent = 'Czekam na dane ze starego adresu…'
+  window.addEventListener('message', event => {
+    if (!active() || event.origin !== oldSite || event.source !== window.opener || !Array.isArray(event.data)) return
+    window.opener = null
+    let count = 0
+    try {
+      for (const [key, value] of event.data) {
+        if (typeof key !== 'string' || !allowed.test(key) || typeof value !== 'string' || localStorage.getItem(key) !== null) continue
+        JSON.parse(value)
+        localStorage.setItem(key, value)
+        count++
+      }
+      statusText.textContent = 'Skopiowane wpisy: ' + count + '. Zachowaliśmy wszystkie wcześniejsze wpisy. Odśwież inne otwarte karty KitchenOS.'
+    } catch {
+      statusText.textContent = 'Nie udało się skopiować wszystkich danych. Oryginały pozostały w starej domenie.'
+    }
+  })
+  window.opener.postMessage('ready', oldSite)
+}
+</script>
+</html>

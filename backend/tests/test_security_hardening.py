@@ -29,7 +29,7 @@ def test_parse_allowed_origins_production_rejects_wildcard():
         main.parse_allowed_origins(
             {
                 "ENVIRONMENT": "production",
-                "ALLOWED_ORIGINS": "https://kitchenos.pl,*",
+                "ALLOWED_ORIGINS": "https://kitchen.familyos.pl,*",
             }
         )
 
@@ -38,9 +38,9 @@ def test_parse_allowed_origins_production_accepts_explicit_origin():
     assert main.parse_allowed_origins(
         {
             "ENVIRONMENT": "production",
-            "ALLOWED_ORIGINS": "https://kitchenos.pl",
+            "ALLOWED_ORIGINS": "https://kitchen.familyos.pl",
         }
-    ) == ["https://kitchenos.pl"]
+    ) == ["https://kitchen.familyos.pl"]
 
 
 def test_parse_allowed_origins_dev_uses_localhost_fallback():

@@ -28,7 +28,7 @@ export function AnalyticsConsent() {
         const name = cookie.split('=')[0]?.trim()
         if (!name?.startsWith('_ga')) continue
         document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax`
-        document.cookie = `${name}=; Max-Age=0; Path=/; Domain=.kitchenos.pl; SameSite=Lax`
+        document.cookie = `${name}=; Max-Age=0; Path=/; Domain=.kitchen.familyos.pl; SameSite=Lax`
       }
       if (decision === 'granted') window.location.reload()
     }
@@ -38,7 +38,7 @@ export function AnalyticsConsent() {
     {decision === 'granted' && <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
       <Script id="kitchenos-google-analytics" strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${GA_ID}');`}
+        {`window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${GA_ID}',{cookie_domain:'none'});`}
       </Script>
     </>}
     {decision === 'pending' && <aside className="analytics-consent" aria-label="Zgoda na analitykę">

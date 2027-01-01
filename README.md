@@ -60,7 +60,7 @@ Najważniejsze:
 - `JWT_SECRET_KEY` (wymagane)
 - `DATABASE_URL` (opcjonalne; domyślnie SQLite)
 - `ENVIRONMENT` lub `APP_ENV` (`development` lokalnie, `production` w produkcji)
-- `ALLOWED_ORIGINS` (w produkcji wymagany dokładny adres frontendu, np. `https://kitchenos.pl`; bez `*`)
+- `ALLOWED_ORIGINS` (w produkcji wymagany dokładny adres frontendu, np. `https://kitchen.familyos.pl`; bez `*`)
 - `BOOTSTRAP_ENABLED` (`true` tylko na czas tworzenia pierwszego admina)
 - `ADMIN_BOOTSTRAP_TOKEN` (wymagane, gdy `BOOTSTRAP_ENABLED=true`)
 
